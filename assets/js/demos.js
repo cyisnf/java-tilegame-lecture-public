@@ -941,7 +941,127 @@
     }
   }
 
+  /* トップページの日程: 「12月9日（水）」のような文字列のリストを月ごとのカレンダーに描き直します。
+     年は書かれていないので、曜日が一致する年（今年の前後1年）を選びます。 */
+  var WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
+  var KIND_NAMES = { "class": "演習", event: "報告会", deadline: "提出締切" };
+
+  function guessYear(month, day, weekday, today) {
+    var base = today.getFullYear();
+    var candidates = [base, base + 1, base - 1];
+    for (var i = 0; i < candidates.length; i++) {
+      var d = new Date(candidates[i], month - 1, day);
+      if (WEEKDAYS[d.getDay()] === weekday) return candidates[i];
+    }
+    return base;
+  }
+
+  function dateKey(y, m, d) {
+    return y + "-" + m + "-" + d;
+  }
+
+  function initScheduleCalendar(root) {
+    var today = new Date();
+    var entries = {};
+    var months = [];
+    var pattern = /(\d{1,2})月(\d{1,2})日（(.)）\s*(\d{1,2}:\d{2})?/g;
+
+    root.querySelectorAll("li").forEach(function (item) {
+      var label = item.querySelector(".cal-label");
+      if (!label) return;
+      var kind = label.getAttribute("data-kind") || "class";
+      var full = label.textContent.trim();
+      var short = label.getAttribute("data-short") || full;
+      var match;
+      pattern.lastIndex = 0;
+      while ((match = pattern.exec(item.textContent)) !== null) {
+        var m = +match[1], d = +match[2];
+        var y = guessYear(m, d, match[3], today);
+        var key = dateKey(y, m, d);
+        (entries[key] = entries[key] || []).push({
+          kind: kind, full: full, short: short, time: match[4] || ""
+        });
+        var monthKey = y * 12 + (m - 1);
+        if (months.indexOf(monthKey) < 0) months.push(monthKey);
+      }
+    });
+    if (!months.length) return;
+    months.sort(function (a, b) { return a - b; });
+
+    var wrap = el("figure", "cal");
+    var caption = root.getAttribute("data-caption");
+    if (caption) wrap.appendChild(el("figcaption", "cal-caption", caption));
+
+    var legend = el("ul", "cal-legend");
+    Object.keys(KIND_NAMES).forEach(function (kind) {
+      legend.appendChild(el("li", "cal-entry cal-" + kind, KIND_NAMES[kind]));
+    });
+    wrap.appendChild(legend);
+
+    var todayKey = dateKey(today.getFullYear(), today.getMonth() + 1, today.getDate());
+
+    months.forEach(function (monthKey) {
+      var year = Math.floor(monthKey / 12);
+      var month = monthKey % 12;
+      var table = el("table", "cal-month");
+      table.appendChild(el("caption", "", year + "年" + (month + 1) + "月"));
+
+      var head = el("tr");
+      WEEKDAYS.forEach(function (name, i) {
+        var th = el("th", i === 0 ? "cal-sun" : i === 6 ? "cal-sat" : "", name);
+        th.scope = "col";
+        head.appendChild(th);
+      });
+      table.appendChild(el("thead")).appendChild(head);
+
+      var body = el("tbody");
+      var first = new Date(year, month, 1).getDay();
+      var days = new Date(year, month + 1, 0).getDate();
+      var row;
+      for (var cell = 0; cell < Math.ceil((first + days) / 7) * 7; cell++) {
+        if (cell % 7 === 0) row = body.appendChild(el("tr"));
+        var day = cell - first + 1;
+        var td = el("td");
+        if (day < 1 || day > days) {
+          td.className = "cal-blank";
+          row.appendChild(td);
+          continue;
+        }
+        var key = dateKey(year, month + 1, day);
+        var classes = [];
+        if (cell % 7 === 0) classes.push("cal-sun");
+        if (cell % 7 === 6) classes.push("cal-sat");
+        if (key === todayKey) classes.push("cal-today");
+        if (new Date(year, month, day) < new Date(today.getFullYear(), today.getMonth(), today.getDate())) {
+          classes.push("cal-past");
+        }
+        td.className = classes.join(" ");
+        var num = el("span", "cal-day", String(day));
+        if (key === todayKey) num.setAttribute("aria-label", day + "日（今日）");
+        td.appendChild(num);
+        (entries[key] || []).forEach(function (entry) {
+          var note = el("span", "cal-entry cal-" + entry.kind);
+          note.title = entry.full + (entry.time ? " " + entry.time : "");
+          var shortText = el("span", "", entry.short);
+          shortText.setAttribute("aria-hidden", "true");
+          note.appendChild(shortText);
+          note.appendChild(el("span", "visually-hidden", entry.full));
+          if (entry.time) note.appendChild(el("time", "cal-time", entry.time));
+          td.appendChild(note);
+          td.classList.add("cal-has-entry");
+        });
+        row.appendChild(td);
+      }
+      table.appendChild(body);
+      wrap.appendChild(table);
+    });
+
+    root.classList.add("is-calendar");
+    root.appendChild(wrap);
+  }
+
   function initAll() {
+    document.querySelectorAll(".schedule-calendar").forEach(initScheduleCalendar);
     document.querySelectorAll("[data-tile-demo]").forEach(initTileDemo);
     document.querySelectorAll("[data-dance-demo]").forEach(initDanceDemo);
     document.querySelectorAll("[data-trophy-demo]").forEach(initTrophyDemo);

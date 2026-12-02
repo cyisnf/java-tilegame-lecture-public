@@ -929,3 +929,197 @@ a[href$="#link-not-set"]::after {
 .map-figure .map-grid tr {
     border: 0 !important;
 }
+/* トップページの日程: 紙のカレンダーに予定をペンで書き込んだように見せます。
+   assets/js/demos.js がリストを月ごとの表に描き直します（スクリプトが動かないときはリストのまま表示）。 */
+.schedule-calendar {
+    --cal-paper: #ffffff;
+    --cal-rule: var(--line);
+    --cal-blank: #eef1f8;
+    --cal-sun: #c0392b;
+    --cal-sat: #1f5fb4;
+    --cal-class: var(--brick);
+    --cal-class-bg: #e3f3e7;
+    --cal-event: #8a6400;
+    --cal-event-bg: #fbefc4;
+    --cal-deadline: var(--orihime);
+    --cal-deadline-bg: #fbe3ee;
+    margin: 1.25rem 0 1rem;
+}
+
+body.quarto-dark .schedule-calendar {
+    --cal-paper: #141c40;
+    --cal-rule: #323d70;
+    --cal-blank: #0f1633;
+    --cal-sun: #ff8a7a;
+    --cal-sat: #8ab8ff;
+    --cal-class: var(--brick-bright);
+    --cal-class-bg: rgba(53, 181, 88, 0.16);
+    --cal-event: var(--trophy);
+    --cal-event-bg: rgba(242, 194, 48, 0.16);
+    --cal-deadline: #ef7fb0;
+    --cal-deadline-bg: rgba(239, 127, 176, 0.16);
+}
+
+.schedule-calendar.is-calendar > ul {
+    display: none;
+}
+
+.cal {
+    margin: 0;
+}
+
+.cal-caption {
+    margin: 0 0 0.5rem;
+    color: var(--heading);
+    font-weight: 700;
+}
+
+.cal-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 0.75rem;
+    margin: 0 0 1rem;
+    padding: 0;
+    list-style: none;
+}
+
+.cal-legend .cal-entry {
+    margin: 0;
+}
+
+.cal-month {
+    width: 100%;
+    margin: 0 0 1.5rem;
+    table-layout: fixed;
+    border-collapse: collapse;
+    background: var(--cal-paper);
+    box-shadow: 0 1px 0 var(--cal-rule), 0 6px 18px rgba(20, 27, 60, 0.08);
+}
+
+.cal-month caption {
+    caption-side: top;
+    padding: 0 0 0.35rem;
+    color: var(--heading);
+    font-family: var(--font-dot);
+    font-size: 1.3rem;
+    text-align: left;
+}
+
+.cal-month th {
+    padding: 0.3rem 0;
+    background: var(--night);
+    color: #fff;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-align: center;
+}
+
+.cal-month th.cal-sun {
+    color: #ffb3a8;
+}
+
+.cal-month th.cal-sat {
+    color: #a9cbff;
+}
+
+.cal-month td {
+    height: 5.25rem;
+    padding: 0.3rem;
+    border: 1px solid var(--cal-rule);
+    background: var(--cal-paper);
+    vertical-align: top;
+}
+
+.cal-month td.cal-blank {
+    background: var(--cal-blank);
+}
+
+.cal-day {
+    display: block;
+    margin-bottom: 0.2rem;
+    color: var(--text);
+    font-family: var(--font-code);
+    font-size: 0.85rem;
+    line-height: 1.2;
+}
+
+.cal-sun .cal-day {
+    color: var(--cal-sun);
+}
+
+.cal-sat .cal-day {
+    color: var(--cal-sat);
+}
+
+.cal-past:not(.cal-has-entry) .cal-day {
+    opacity: 0.45;
+}
+
+.cal-past .cal-entry {
+    opacity: 0.55;
+}
+
+.cal-today .cal-day {
+    display: inline-block;
+    min-width: 1.6em;
+    padding: 0.1em 0.3em;
+    border-radius: 999px;
+    background: var(--link);
+    color: var(--page-bg);
+    font-weight: 700;
+    text-align: center;
+}
+
+/* 書き込まれた予定: 色ペンで書いて、左に印をつけたメモ */
+.cal-entry {
+    display: block;
+    margin-top: 0.15rem;
+    padding: 0.1rem 0.3rem 0.1rem 0.4rem;
+    border-left: 3px solid currentColor;
+    border-radius: 2px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+    transform: rotate(-1deg);
+}
+
+.cal-class {
+    color: var(--cal-class);
+    background: var(--cal-class-bg);
+}
+
+.cal-event {
+    color: var(--cal-event);
+    background: var(--cal-event-bg);
+}
+
+.cal-deadline {
+    color: var(--cal-deadline);
+    background: var(--cal-deadline-bg);
+}
+
+.cal-time {
+    display: block;
+    font-family: var(--font-code);
+    font-size: 0.72rem;
+    font-weight: 400;
+}
+
+@media (max-width: 560px) {
+    .cal-month td {
+        height: 4.25rem;
+        padding: 0.15rem;
+    }
+
+    .cal-entry {
+        padding: 0.05rem 0.15rem 0.05rem 0.2rem;
+        border-left-width: 2px;
+        font-size: 0.62rem;
+        transform: none;
+    }
+
+    .cal-time {
+        font-size: 0.6rem;
+    }
+}

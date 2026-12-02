@@ -75,17 +75,17 @@ page-navigation: false
 
 全7回の演習です。
 
-| 日付 | 内容 |
-|:-----|:-----|
-| {{< var dates.classes >}} | 演習 |
-| {{< var dates.midterm_deadline >}} | 中間報告会のスライド提出締切 |
-| {{< var dates.midterm >}} | 中間報告会 |
-| {{< var dates.final_deadline >}} | 成果報告会のスライド提出締切 |
-| {{< var dates.final >}} | 成果報告会 |
-| {{< var dates.report >}} | レポートとプログラムの提出締切 |
+<!-- 日付は _variables.yml で管理します。assets/js/demos.js がこのリストをカレンダーに描き直します。
+     data-short はカレンダーのマスに書く短い名前、data-kind は色分け（class: 演習、event: 報告会、deadline: 締切）です。 -->
+::: {.schedule-calendar data-caption="演習の日程と提出締切"}
+- [演習]{.cal-label data-kind="class" data-short="演習"}：{{< var dates.classes >}}
+- [中間報告会のスライド提出締切]{.cal-label data-kind="deadline" data-short="スライド締切"}：{{< var dates.midterm_deadline >}}
+- [中間報告会]{.cal-label data-kind="event" data-short="中間報告会"}：{{< var dates.midterm >}}
+- [成果報告会のスライド提出締切]{.cal-label data-kind="deadline" data-short="スライド締切"}：{{< var dates.final_deadline >}}
+- [成果報告会]{.cal-label data-kind="event" data-short="成果報告会"}：{{< var dates.final >}}
+- [レポートとプログラムの提出締切]{.cal-label data-kind="deadline" data-short="レポート締切"}：{{< var dates.report >}}
+:::
 
-: 演習の日程と提出締切 {tbl-colwidths="[55,45]"}
-
-各回の詳細は「[課題と提出](assignment.qmd)」を確認してください。
+締切の時刻はすべて日本標準時です。各回の詳細は「[課題と提出](assignment.qmd)」を確認してください。
 
 :::
