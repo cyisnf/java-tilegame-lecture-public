@@ -12,6 +12,7 @@ lang: ja
 website:
   title: "アーケードゲームへの誘い"
   description: "JavaFXでタイルベースゲームを作る演習の講義資料"
+  site-url: "https://cyisnf.github.io/java-tilegame-lecture-public/"
   page-navigation: true
   back-to-top-navigation: true
   sidebar:
