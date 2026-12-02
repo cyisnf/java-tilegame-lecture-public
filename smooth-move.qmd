@@ -1,0 +1,134 @@
+---
+title: "7. スムーズな移動"
+description: "判定の位置と表示の位置を分け、彦星がマスの間を歩き、加速しながら落ちるようにします。"
+---
+
+## この章で作るもの
+
+3章で作った彦星は、隣のマスへ瞬間的に移動していました。
+
+ここでは、彦星がマスの間を滑らかに移動し、落ちるときは加速するように見せます。
+
+[アニメーションの2つの種類](animation.qmd#kinds)のうち、**座標変化**に当たります。彦星を表示する位置を、フレームごとに少しずつ変えます。
+
+この章の機能は、[TileBasedGameAnimation4.java](code/TileBasedGameAnimation4.java){download=""} に実装しています。
+
+## 判定の位置と表示の位置を分ける
+
+要点は、**判定に使う位置と表示に使う位置を分ける**ことです。
+
+壁やはしごの判定はこれまで通りマス単位で行い、**画面に表示する位置だけ**を少しずつ動かします。
+
+| 変数 | 単位 | 役割 |
+|:-----|:-----|:-----|
+| `boyX`、`boyY` | マス | 壁やアイテムの判定に使う |
+| `drawX`、`drawY` | ピクセル | 画面の表示にのみ使う |
+: 2種類の位置 {tbl-colwidths="[30,20,50]"}
+
+## マスの間を歩く
+
+### 1. 変数を宣言する
+
+```java
+private int boyX, boyY;       // 判定に使う位置（マス）
+private double drawX, drawY;  // 表示に使う位置（ピクセル）
+private static final double WALK_SPEED = 160; // 歩く速さ（ピクセル/秒）
+```
+
+### 2. 表示の位置を近づけるメソッドを定義する
+
+`approach` は、現在の値を目標の値へ最大 `step` だけ近づけます。
+
+目標を通り過ぎないように、残りの距離が `step` 以下であれば目標の値を返します。
+
+```java
+// currentをtargetへ向けて最大stepだけ近づける
+private double approach(double current, double target, double step) {
+  if ( Math.abs(target - current) <= step ) return target;
+  return current + Math.signum(target - current) * step;
+}
+```
+
+### 3. フレームごとに表示の位置を更新する
+
+`boyMove` が変更するのは `boyX` と `boyY`（判定の位置）だけです。
+
+次のメソッドで、表示の位置を、判定の位置へ追いつかせます。
+
+```java
+// 表示の位置が判定の位置に追いついていなければtrue
+public boolean isBoyMoving() {
+  return drawX != 40*boyX+31 || drawY != 40*boyY+20;
+}
+```
+
+```java
+double targetX = 40*boyX+31;
+double targetY = 40*boyY+20;
+
+if ( drawX != targetX ) {         // 横方向の移動を先に行う
+  drawX = approach(drawX, targetX, WALK_SPEED * dt);
+} else if ( drawY != targetY ) {  // 横方向が終わったら縦方向へ動かす
+  drawY = approach(drawY, targetY, WALK_SPEED * dt);
+}
+```
+
+`dt` は前のフレームからの経過時間（秒）です。速さ（ピクセル/秒）に `dt` を掛けると、このフレームで進む距離になります。考え方と求め方は、「[4章 フレームの時刻と経過時間](animation.qmd#elapsed-time)」を確認してください。
+
+### 4. 移動中の入力を止める
+
+移動の途中で次の入力を受け付けると、表示がマスからずれた経路を通ります。移動が終わるまで入力を受け付けないようにします。
+
+```java
+if ( dir >= 0 && !mapAndChars.isBoyMoving() ) mapAndChars.boyMove(dir); // 移動中は入力を受け付けない
+```
+
+### 5. 到着してからトロフィーを取る
+
+表示の位置が判定の位置に追いついたときに、トロフィーを取る処理を行います。こうすると、彦星がトロフィーのマスに着いてから織姫が踊り始めます。
+
+```java
+if ( !isBoyMoving() ) {           // 到着したときの処理
+  if ( map[boyY][boyX] == 'T' ) getItem(); // get Item
+}
+```
+
+### 動かして確かめる
+
+矢印キーで彦星を動かし、`boyX` がすぐに変わった後で `drawX` が追いかける様子（右下の出力）を確認してください。
+
+```{=html}
+<div data-tile-demo data-smooth></div>
+```
+
+## 加速しながら落ちる {#fall}
+
+落下中は、速さを少しずつ増やします。速さが一定の割合で増えると、重力で落ちているように見えます（等加速度運動）。
+
+```java
+private static final double GRAVITY = 1200;   // 落下の加速度（ピクセル/秒^2）
+private boolean falling = false;  // 落下中はtrue
+private double fallSpeed = 0;     // 落下の速さ（ピクセル/秒）
+```
+
+`boyMove` で足元が空白だったときに `falling` を `true` にし、縦方向の移動で速さを増やします。
+
+```java
+if ( falling ) {
+  fallSpeed += GRAVITY * dt;    // 落下中は少しずつ速くなる // <1>
+  drawY = approach(drawY, targetY, fallSpeed * dt);
+} else {
+  drawY = approach(drawY, targetY, WALK_SPEED * dt);
+}
+```
+1. 加速度に経過時間を掛けた分だけ、速さが増えます。速さに経過時間を掛けた分だけ、位置が進みます。
+
+到着したら、`falling` を `false`、`fallSpeed` を0に戻します。
+
+```java
+if ( !isBoyMoving() ) {           // 到着したときの処理
+    falling = false;
+    fallSpeed = 0;
+    if ( map[boyY][boyX] == 'T' ) getItem(); // get Item
+}
+```

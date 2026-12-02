@@ -1,0 +1,47 @@
+---
+title: "1. タイルゲームの概要"
+description: "この講義で作るタイルベースゲームの完成形と、講義全体の進め方を示します。"
+---
+
+## タイルベースゲームとは
+
+**タイルベースゲーム**は、同じ大きさの画像をマス目状に並べてマップを作るゲームです。
+
+キャラクタの位置や移動も、マス目を単位として扱います。
+
+- **代表例**：初期のRPG（ドラゴンクエスト、ポケモン）や、ローグライク（風来のシレン）
+
+この形式には、**仕組みがシンプルで開発しやすい**という利点があります。
+
+## 講義の構成
+
+講義は3部で構成しています。
+
+| 部 | 章 | 内容 |
+|:---|:---|:-----|
+| 第1部 基本 | 1〜3章 | マップを描画し、キーボードでキャラクタを動かす |
+| 第2部 発展 | 4〜8章 | いくつかのアニメーションを実装する |
+| 第3部 課題 | 9〜10章 | 課題の要件と提出方法、作成に役立つ参考資料 |
+
+: 講義の構成 {tbl-colwidths="[28,14,58]"}
+
+## サンプルプログラムと素材
+
+機能を段階的に追加した4つのサンプルを用意しています。
+
+| サンプル | 追加される機能 | 説明する章 |
+|:---------|:---------------|:-----------|
+| [TileBasedGameAnimation.java](code/TileBasedGameAnimation.java){download=""} | マップ、キャラクタの移動、トロフィーの回転 | 2章、3章、6章 |
+| [TileBasedGameAnimation2.java](code/TileBasedGameAnimation2.java){download=""} | トロフィーの取得、織姫のダンス | 5章 |
+| [TileBasedGameAnimation3.java](code/TileBasedGameAnimation3.java){download=""} | 制限時間、クリア判定、彦星の消滅 | 8章 |
+| [TileBasedGameAnimation4.java](code/TileBasedGameAnimation4.java){download=""} | マスの間のなめらかな移動、加速する落下 | 7章 |
+
+: 段階別のサンプルプログラム {tbl-colwidths="[42,38,20]"}
+
+実行には次の画像が必要です。Javaのプログラムと同じディレクトリに保存してください。
+
+| 画像 | ファイル | 画像 | ファイル |
+|:----:|:---------|:----:|:---------|
+| ![](code/orihime.gif){.pixel-figure fig-alt="織姫"} | [orihime.gif](code/orihime.gif) | ![](code/hikoboshi.gif){.pixel-figure fig-alt="彦星"} | [hikoboshi.gif](code/hikoboshi.gif) |
+| ![](code/orihime01.gif){.pixel-figure fig-alt="織姫のダンス1枚目"} | [orihime01.gif](code/orihime01.gif) | ![](code/orihime02.gif){.pixel-figure fig-alt="織姫のダンス2枚目"} | [orihime02.gif](code/orihime02.gif) |
+: サンプルで使う画像

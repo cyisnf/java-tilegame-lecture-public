@@ -1,0 +1,159 @@
+---
+title: "6. トロフィーの回転"
+description: "トロフィーを立体的に回転して見えるようにします。"
+---
+
+## この章で作るもの
+
+トロフィーを形作る「点」の座標を少しずつ回転させて描き直すことで、立体的に動かします。
+
+[アニメーションの2つの種類](animation.qmd#kinds)のうち、**座標変化**に当たります。
+
+この章の機能は、[TileBasedGameAnimation.java](code/TileBasedGameAnimation.java){download=""} の `Trophy` クラスに実装しています。
+
+## トロフィーの形を作る
+
+### 1. 輪郭の点を決める
+
+トロフィーの右半分の輪郭を、10個の点で表します。`xx` が中心軸からの距離、`yy` が高さです（下向きが正）。
+
+```java
+private int[] xx =
+  {5, 20, 30, 35, 30, 15, 30, 10, 15, 20};
+private int[] yy =
+  {-60, -55, -40, -30, -20, -10, -25, 25, 35, 50};
+```
+
+スライダーで `j` を変えて、`xx[j]` と `yy[j]` がどの点を表すか確認してください。点線は、次の手順で回転によって作られる左半分です。
+
+```{=html}
+<div data-trophy-demo="profile"></div>
+```
+
+### 2. 輪郭を縦の軸の周りに回して立体を作る
+
+輪郭を縦の軸（$y$ 軸）の周りで、36度（$\pi/5$）ずつ回転させることで、10本の輪郭を作ります。
+
+点の三次元の座標は、3つの二次元配列 `x[i][j]`、`y[i][j]`、`z[i][j]` に格納します。
+
+`i` が何本目の輪郭か、`j` が輪郭の何番目の点かを表します。
+
+```java
+private double delta = Math.PI/5; // 36度
+
+// 0本目の輪郭は、xx と yy をそのまま使う（奥行き z は0）
+for (int i=0; i<10; i++) {
+  x[0][i] = xx[i];
+  y[0][i] = yy[i];
+  z[0][i] = 0;
+}
+// 1つ前の輪郭を y 軸の周りに delta だけ回したものを、次の輪郭にする
+for (int i=0; i<9; i++) {
+  for (int j=0; j<10; j++) {
+    x1 = x[i][j]; z1 = z[i][j];
+    x[i+1][j] = x1*Math.cos(delta)+z1*Math.sin(delta); // <1>
+    y[i+1][j] = y[i][j];
+    z[i+1][j] = -x1*Math.sin(delta)+z1*Math.cos(delta);
+  }
+}
+```
+1. $y$ 軸の周りの回転では、高さ $y$ は変わらず、$x$ と $z$ だけが変わります。
+
+「順に作る」を押すか、スライダーを動かして、輪郭が36度ずつ回っていく様子を確認してください。
+
+正面から見た図では奥行き $z$ を無視するため、手前と奥の輪郭が重なって見えます。
+
+```{=html}
+<div data-trophy-demo="lathe"></div>
+```
+
+### 3. 点を線で結ぶ
+
+隣り合う点を線で結びます。奥行き $z$ は無視し、$x$ と $y$ だけを使って平面に描きます。
+
+座標を3で割って縮小し、キャンバスの中心（offsetX=20, offsetY=20）に合わせます。
+
+```java
+public void draw() {
+  gc.clearRect(0,0, canvas.getWidth(), canvas.getHeight()); // <1>
+  gc.setStroke(Color.YELLOW);
+  // 輪郭どうしを結ぶ横の線
+  for (int i=0; i<10; i++)
+    for (int j=0; j<10; j++) {
+      x1 = (int)(x[i][j]/3) + offsetX;
+      y1 = (int)(y[i][j]/3) + offsetY;
+      x2 = (int)(x[(i+1)%10][j]/3) + offsetX;
+      y2 = (int)(y[(i+1)%10][j]/3) + offsetY;
+      gc.strokeLine(x1,y1,x2,y2);
+    }
+  // 1本の輪郭に沿った縦の線（省略）
+}
+```
+1. 前のフレームのトロフィーを消してから描きます。
+
+横の線と縦の線の表示を切り替えて、それぞれがトロフィーのどの部分を作っているか確認してください。
+
+```{=html}
+<div data-trophy-demo="lines"></div>
+```
+
+## 回転させる
+
+### 1. 点の座標を回転させるメソッド
+
+`rotate` は、すべての点を $x$ 軸、$y$ 軸、$z$ 軸の周りに順に、それぞれ2度（$\pi/90$）ずつ回転させます。
+
+```java
+private double alpha = Math.PI/90; // x軸の周りの回転角
+private double beta  = Math.PI/90; // y軸の周りの回転角
+private double gamma = Math.PI/90; // z軸の周りの回転角
+
+public void rotate() {
+  for (int i=0; i<10; i++)
+    for (int j=0; j<10; j++) {
+      x1 = x[i][j]; y1 = y[i][j]; z1 = z[i][j];
+      // x軸の周りに回す
+      x2 = x1;
+      y2 = y1*Math.cos(alpha)-z1*Math.sin(alpha);
+      z2 = y1*Math.sin(alpha)+z1*Math.cos(alpha);
+      // y軸の周りに回す
+      x3 = x2*Math.cos(beta)+z2*Math.sin(beta);
+      y3 = y2;
+      // z軸の周りに回す
+      x[i][j] = x3*Math.cos(gamma)-y3*Math.sin(gamma);
+      y[i][j] = x3*Math.sin(gamma)+y3*Math.cos(gamma);
+      z[i][j] = -x2*Math.sin(beta)+z2*Math.cos(beta);
+    }
+}
+```
+
+ある軸の周りに角度 $\theta$ だけ回すと、その軸の座標は変わらず、残りの2つの座標が次のように変わります。$z$ 軸の周りの回転であれば、次のとおりです。
+
+$$
+x' = x\cos\theta - y\sin\theta, \qquad y' = x\sin\theta + y\cos\theta
+$$
+
+再生するか、「1フレーム進める」を押して、`rotate` を呼ぶたびに点の座標が変わる様子を確認してください。`alpha`、`beta`、`gamma` は1フレームに回す角度です。1つだけを0以外にすると、1つの軸の周りだけを回ります。
+
+```{=html}
+<div data-trophy-demo="rotate"></div>
+```
+
+### 2. handleから呼び出す
+
+フレームごとに呼ばれる `drawScreen` で、回転と描画を呼び出します。1フレームに2度ずつ回るため、約60フレーム/秒であれば、およそ3秒で1周します。
+
+```java
+public void drawScreen() {
+  mapAndChars.rotateTrophy(); // trophy.rotate() を呼ぶ
+  mapAndChars.drawTrophy();   // trophy.draw() を呼ぶ
+  mapAndChars.drawBoy();
+}
+```
+
+5章のサンプル（[TileBasedGameAnimation2.java](code/TileBasedGameAnimation2.java){download=""}）以降では、トロフィーを取った後は `draw` の代わりに `clear` を呼び、トロフィーを消しています。
+
+::: {.callout-tip title="アレンジの例"}
+- `alpha`、`beta`、`gamma` を変えると、回転の向きや速さが変わります。1つだけを0以外にすると、1つの軸の周りだけを回ります。
+- `xx` と `yy` を変えると、別の形の立体を作れます。
+:::

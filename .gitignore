@@ -1,0 +1,5 @@
+/.quarto/
+/_site/
+*.class
+
+**/*.quarto_ipynb

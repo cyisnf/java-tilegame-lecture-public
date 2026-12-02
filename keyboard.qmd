@@ -1,0 +1,94 @@
+---
+title: "3. キーボードイベント処理"
+description: "矢印キーの入力を受け取り、壁と落下を判定しながらキャラクタを移動します。"
+---
+
+## この章で作るもの
+
+矢印キーで彦星を上下左右に動かします。手順は次のとおりです。
+
+1. キーボードの入力を受け取る
+2. 入力に応じて、移動できるかを判断してから位置を更新する
+3. 新しい位置に彦星を描き直す
+
+この章で書くコードは、[TileBasedGameAnimation.java](code/TileBasedGameAnimation.java){download=""} にあります。
+
+## キーボードイベント処理
+
+キーが押されたときの処理は、`Scene` クラスの `setOnKeyPressed` メソッドで登録します。キーが離されたときの処理には `setOnKeyReleased` メソッドを使います。
+
+```java
+scene.setOnKeyPressed(this::keyPressed);
+```
+
+押されたキーは、`KeyEvent` オブジェクトの `getCode` メソッドで判定します。
+
+```java
+public void keyPressed(KeyEvent e) {
+  KeyCode key = e.getCode();
+  int dir = -1;
+  switch ( key ) {
+    case LEFT: dir = 2; break;// left
+    case RIGHT: dir = 0; break;// right
+    case UP: dir = 1; break;// up
+    case DOWN: dir = 3; break;// down
+  }
+  if ( dir >= 0 ) {
+    mapAndChars.boyMove(dir);
+  }
+}
+```
+
+::: {.callout-note}
+移動後の再描画（`drawBoy`）は、フレームごとに呼ばれる `drawScreen` から呼び出しています。フレームごとの処理は、「[4. アニメーションを加える](animation.qmd)」で説明します。
+:::
+
+## キャラクタの移動
+
+矢印キーが押されたら、移動できるかを判断してから位置を更新します。
+
+```java
+public void boyMove(int dir) {
+  int dx = 0, dy = 0;
+  switch ( dir ) {
+    case 0: dx =  1; break; // right
+    case 1: dy = -1; break; // up
+    case 2: dx = -1; break; // left
+    case 3: dy =  1; break; // down
+  }
+  if ( dx == 0 && dy == 0 ) return;
+  if ( map[boyY+dy][boyX+dx] == 'B' ) return; // block // <1>
+  boyX += dx; boyY += dy;
+  if ( map[boyY][boyX] == ' ' && map[boyY+1][boyX] == ' ' ) boyMove(3); // drop // <2>
+}
+```
+1. 移動先が壁（`'B'`）であれば、何もせずに終了します。
+2. 移動した場所とその1つ下がどちらも空白であれば、下へ1マス移動します。`boyMove` が自分自身を呼び出すため、足元に何かがある場所まで落ち続けます。
+
+彦星の表示位置は、マスの番号から計算します。1マスは40ピクセルです。
+
+```java
+public void drawBoy() {
+  boyView.setX(40*boyX+31);
+  boyView.setY(40*boyY+20);
+  boyView.toFront(); // 彦星を他のタイルより手前に表示
+}
+```
+
+## 動かして確かめる
+
+ゲーム画面をクリックしてからキーボードの矢印キーを押すか、画面下部の矢印ボタンをクリックしてください。
+
+右の表は配列 `map` の内容で、黄色のマスが彦星の位置です。この段階では、トロフィーは静止したままで、取ることもできません。
+
+```{=html}
+<div data-tile-demo data-fixed-trophy></div>
+```
+
+次の動きを試すと、`boyMove` の判定を確認できます。
+
+- 開始位置から左へ進み、はしごを登りきる
+- 上の段の空白から右へ進み、床のない場所で落ちることを確かめる
+- 壁に向かって移動し、位置が変わらないことを確かめる
+
+この時点の彦星は、マスからマスへ瞬間的に移動します。マスの間を歩くように動かす方法は、「[7. スムーズな移動](smooth-move.qmd)」で説明します。

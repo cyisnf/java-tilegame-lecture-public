@@ -1,0 +1,91 @@
+---
+title: "アーケードゲームへの誘い"
+body-classes: page-home
+page-layout: full
+toc: false
+sidebar: false
+page-navigation: false
+---
+
+```{=html}
+<section class="hero">
+  <div>
+    <h1 class="hero-title">アーケードゲームへの<wbr>誘い</h1>
+    <p class="hero-lead">この講義では、JavaFXを使って、二次元マップの上をキャラクタが動き回るゲームの作り方を解説します。ゲーム画面をクリックし、矢印キーかボタンで、30秒以内に彦星をトロフィーまで案内してください。</p>
+  </div>
+  <div data-tile-demo data-compact data-smooth data-time-limit="30"></div>
+</section>
+```
+
+::: {.home-body}
+
+## 学習の進め方
+
+次の順に、このゲームの実装方法を解説します。講義は3部で構成しています。
+
+::: {.stage-list}
+### 第1部 タイルゲームの基本
+
+1. [タイルゲームの概要](overview.qmd)
+
+   タイルゲームと、サンプルコードや画像素材を確認します。
+
+2. [二次元マップの作成](map.qmd)
+
+   マップを二次元配列として扱い、タイルとキャラクタを描画します。
+
+3. [キーボードイベント処理](keyboard.qmd)
+
+   矢印キーの入力を受け取り、壁と落下を判定しながら彦星を動かします。
+
+### 第2部 アニメーション
+
+4. [アニメーションを加える](animation.qmd)
+
+   `AnimationTimer` の仕組みと、扱うアニメーションの種類を説明します。
+
+5. [織姫のダンス](dance.qmd)
+
+   2枚の画像を切り替えて、織姫を踊らせます（画像の切り替え）。
+
+6. [トロフィーの回転](trophy.qmd)
+
+   トロフィーを形作る点の座標を回転させます（座標変化）。
+
+7. [スムーズな移動](smooth-move.qmd)
+
+   彦星がマスの間を歩き、加速しながら落ちるようにします（座標変化）。
+
+8. [制限時間の表示](time-limit.qmd)
+
+   残り時間を表示し、時間切れでゲームオーバーにします。
+
+### 第3部 課題
+
+9. [課題と提出](assignment.qmd)
+
+   課題の要件、報告会、レポートの提出方法を確認します。
+
+10. [参考資料](reference.qmd)
+
+    画像の透過処理、画面遷移、音声の再生などのヒントをまとめています。
+:::
+
+## 日程
+
+全7回の演習です。
+
+| 日付 | 内容 |
+|:-----|:-----|
+| {{< var dates.classes >}} | 演習 |
+| {{< var dates.midterm_deadline >}} | 中間報告会のスライド提出締切 |
+| {{< var dates.midterm >}} | 中間報告会 |
+| {{< var dates.final_deadline >}} | 成果報告会のスライド提出締切 |
+| {{< var dates.final >}} | 成果報告会 |
+| {{< var dates.report >}} | レポートとプログラムの提出締切 |
+
+: 演習の日程と提出締切 {tbl-colwidths="[55,45]"}
+
+各回の詳細は「[課題と提出](assignment.qmd)」を確認してください。
+
+:::

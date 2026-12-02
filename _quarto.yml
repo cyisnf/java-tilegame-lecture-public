@@ -1,0 +1,72 @@
+project:
+  type: website
+  output-dir: _site
+  render:
+    - "*.qmd"
+  resources:
+    - "code/**"
+    - "assets/**"
+
+lang: ja
+
+website:
+  title: "アーケードゲームへの誘い"
+  description: "JavaFXでタイルベースゲームを作る演習の講義資料"
+  page-navigation: true
+  back-to-top-navigation: true
+  sidebar:
+    style: docked
+    search: true
+    collapse-level: 2
+    contents:
+      - text: "ホーム"
+        href: index.qmd
+      - section: "第1部 タイルゲームの基本"
+        contents:
+          - text: "1. タイルゲームの概要"
+            href: overview.qmd
+          - text: "2. 二次元マップの作成"
+            href: map.qmd
+          - text: "3. キーボードイベント処理"
+            href: keyboard.qmd
+      - section: "第2部 アニメーション"
+        contents:
+          - text: "4. アニメーションを加える"
+            href: animation.qmd
+          - text: "5. 織姫のダンス"
+            href: dance.qmd
+          - text: "6. トロフィーの回転"
+            href: trophy.qmd
+          - text: "7. スムーズな移動"
+            href: smooth-move.qmd
+          - text: "8. 制限時間の表示"
+            href: time-limit.qmd
+      - section: "第3部 課題"
+        contents:
+          - text: "9. 課題と提出"
+            href: assignment.qmd
+          - text: "10. 参考資料"
+            href: reference.qmd
+  page-footer:
+    left: "計算機科学基礎演習 第4期"
+
+format:
+  html:
+    theme:
+      light: cosmo
+      dark: darkly
+    respect-user-color-scheme: true
+    css: assets/css/site.css
+    toc: true
+    toc-depth: 3
+    toc-title: "このページの内容"
+    code-copy: true
+    code-overflow: scroll
+    code-annotations: below
+    highlight-style: nord
+    anchor-sections: true
+    smooth-scroll: true
+    link-external-newwindow: true
+    include-after-body:
+      - text: |
+          <script src="assets/js/demos.js"></script>

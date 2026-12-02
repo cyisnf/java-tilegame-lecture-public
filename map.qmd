@@ -1,0 +1,157 @@
+---
+title: "2. 二次元マップの作成"
+description: "二次元配列でマップを用意し、文字列から読み込んで、タイルとキャラクタを描画します。"
+---
+
+## この章で作るもの
+
+ゲームの舞台となるマップを実装します。手順は次のとおりです。
+
+1. 二次元配列としてマップを扱う準備をする
+2. 文字列からマップのデータを読み込む
+3. マップの内容に応じてタイルとキャラクタを描画
+
+この章で書くコードは、[TileBasedGameAnimation.java](code/TileBasedGameAnimation.java){download=""} の `MapAndChars` クラスにあります。
+
+## 二次元マップの準備
+
+マップには二次元配列を使います。6行×6列のマップであれば、次のように宣言できます。
+
+```java
+char[][] map;
+map = new char[6][6];
+```
+
+配列の範囲外にアクセスしたときに発生するエラーを避けるため、**ひとまわり大きな8行×8列の配列**を用意し、周囲に見えない壁（`'B'`）を置きます。
+
+```java
+char[][] map;
+int MX = 6, MY = 6;
+
+// ひとまわり大きな配列を作る
+map = new char[MY+2][MX+2];
+
+// マップの周囲を見えない壁で囲む
+for (int x = 0; x <= MX+1; x++) {
+  map[0][x] = 'B';
+  map[MY+1][x] = 'B';
+}
+for (int y = 0; y <= MY+1; y++) {
+  map[y][0] = 'B';
+  map[y][MX+1] = 'B';
+}
+```
+
+`map[y][x]` のうち `x` と `y` がそれぞれ1から6までの範囲がゲームの世界です。
+
+添字の順序が `[y][x]`（行、列の順）であることに注意してください。
+
+```{=html}
+<figure class="map-figure">
+<table class="map-grid" aria-label="8行×8列のマップ。外周の行0と行7、列0と列7はすべてB（壁）で、内側の6行6列は空いている">
+<thead><tr><th scope="col"><span class="visually-hidden">y＼x</span></th><th scope="col">0</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5</th><th scope="col">6</th><th scope="col">7</th></tr></thead>
+<tbody>
+<tr><th scope="row">0</th><td class="is-wall">B</td><td class="is-wall">B</td><td class="is-wall">B</td><td class="is-wall">B</td><td class="is-wall">B</td><td class="is-wall">B</td><td class="is-wall">B</td><td class="is-wall">B</td></tr>
+<tr><th scope="row">1</th><td class="is-wall">B</td><td></td><td></td><td></td><td></td><td></td><td></td><td class="is-wall">B</td></tr>
+<tr><th scope="row">2</th><td class="is-wall">B</td><td></td><td></td><td></td><td></td><td></td><td></td><td class="is-wall">B</td></tr>
+<tr><th scope="row">3</th><td class="is-wall">B</td><td></td><td></td><td></td><td></td><td></td><td></td><td class="is-wall">B</td></tr>
+<tr><th scope="row">4</th><td class="is-wall">B</td><td></td><td></td><td></td><td></td><td></td><td></td><td class="is-wall">B</td></tr>
+<tr><th scope="row">5</th><td class="is-wall">B</td><td></td><td></td><td></td><td></td><td></td><td></td><td class="is-wall">B</td></tr>
+<tr><th scope="row">6</th><td class="is-wall">B</td><td></td><td></td><td></td><td></td><td></td><td></td><td class="is-wall">B</td></tr>
+<tr><th scope="row">7</th><td class="is-wall">B</td><td class="is-wall">B</td><td class="is-wall">B</td><td class="is-wall">B</td><td class="is-wall">B</td><td class="is-wall">B</td><td class="is-wall">B</td><td class="is-wall">B</td></tr>
+</tbody>
+</table>
+<figcaption>周囲を壁（<code>'B'</code>）で囲んだ8行×8列のマップ。左の数字が <code>y</code>、上の数字が <code>x</code> です。</figcaption>
+</figure>
+```
+
+## マップデータの読み込み
+
+マップの内容は、文字列の配列として書くと見やすくなります。
+
+```java
+String[] initialMap = {"T    G",
+                       "BLB BB",
+                       " L    ",
+                       "BLBLB ",
+                       " LML  ",
+                       "BBBBBB"};
+```
+
+各文字は次のタイルを表します。
+
+| 文字 | タイル | 移動 |
+|:----:|:-------|:-----|
+| `B` | 壁（Block） | できない |
+| `L` | はしご（Ladder） | できる |
+| `T` | トロフィー（Trophy） | できる（取得できる） |
+| `M` | 主人公の初期位置 | できる |
+| `G` | ヒロインの織姫 | できる |
+| 空白 | 何もない場所 | できる（足元が空白なら落下） |
+: マップで使う文字 {tbl-colwidths="[12,48,40]"}
+
+この文字列から1文字ずつ取り出し、配列 `map` に代入します。
+
+```java
+// マップデータの読み込み
+for (int y = 1; y <= MY; y++) {
+  for (int x = 1; x <= MX; x++) {
+    map[y][x] = initialMap[y-1].charAt(x-1);
+  }
+}
+```
+
+`charAt(n)` は、文字列の `n` 番目の1文字を `char` 型で返します。番号は0から数えるため、`x-1` と `y-1` を指定します。
+
+## 描画処理
+
+マップの各要素を順に調べ、文字に応じてタイルやキャラクタを描画します。
+
+```java
+public void drawInitialMapAndChars(Group root) {
+  for (int y = 1; y <= MY; y++) {
+    for (int x = 1; x <= MX; x++) {
+      switch ( map[y][x] ) {
+        case 'L': // はしごの描画
+                  break;
+        case 'B': // ブロックの描画
+                  break;
+        case 'T': // トロフィーの描画
+                  break;
+        case 'G': // 織姫の描画
+                  break;
+        case 'M': // 彦星の描画
+                  break;
+      }
+    }
+  }
+}
+```
+
+### 画像の表示
+
+織姫などの画像は、JavaFXの `Image` クラスと `ImageView` クラスで表示します。`ImageView` のインスタンスを `Group` の子要素に追加すると、画面に表示されます。
+
+```java
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+
+Image image = new Image("image.jpg");
+ImageView imview = new ImageView(image);
+root.getChildren().add(imview);
+```
+
+### トロフィーの表示
+
+トロフィーは、`Trophy` クラスが自分専用のキャンバス（40×40ピクセル）に線で描きます。マップを描画するときに一度だけ `draw` を呼び出すと、静止したトロフィーが表示されます。
+
+```java
+case 'T': trophy = new Trophy(x, y);
+          root.getChildren().add(trophy.getCanvas());
+          trophy.draw();
+          break;
+```
+
+::: {.callout-note title="トロフィーは5章まで静止したまま表示します"}
+トロフィーを回転させる方法は、「[6. トロフィーの回転](trophy.qmd)」で説明します。それまでは、静止したトロフィーのまま進めます。サンプルの `rotateTrophy` と `drawTrophy` の呼び出しは、6章まで読み飛ばしてかまいません。
+:::

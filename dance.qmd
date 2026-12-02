@@ -1,0 +1,124 @@
+---
+title: "5. 織姫のダンス"
+description: "2枚の画像をフレーム数に応じて切り替え、織姫を踊らせます。"
+---
+
+## この章で作るもの
+
+織姫の2枚の画像をフレーム数に応じて切り替え、ダンスを表現します。
+
+[アニメーションの2つの種類](animation.qmd#kinds)のうち、**画像の切り替え**に当たります。表示する位置は変えずに、表示する画像だけを替えます。パラパラ漫画と同じ仕組みです。
+
+| 画像 | ファイル | 画像 | ファイル |
+|:----:|:---------|:----:|:---------|
+| ![](code/orihime01.gif){.pixel-figure fig-alt="織姫のダンス1枚目"} | [orihime01.gif](code/orihime01.gif) | ![](code/orihime02.gif){.pixel-figure fig-alt="織姫のダンス2枚目"} | [orihime02.gif](code/orihime02.gif) |
+
+: ダンスに使う画像
+
+この章の機能は、[TileBasedGameAnimation2.java](code/TileBasedGameAnimation2.java){download=""} に実装しています。
+
+サンプルでは、**彦星がトロフィーを取ると織姫が踊り始めます**。
+
+## 1. 変数を宣言する
+
+マップやキャラクタを管理するクラスに、次の変数を宣言します。
+
+```java
+// キャラクタ配置用（織姫）
+private int girlX, girlY;
+private Image girlImage01, girlImage02;
+private ImageView girlView;
+private int girlMotion;
+
+// トロフィを持っているかどうか
+private boolean hasTrophy = false;
+```
+
+また、`boyMove` の最後に次の1行を加えることで、トロフィーを取得したときに `hasTrophy` を `true` にします。
+
+```java
+if ( map[boyY][boyX] == 'T' ) getItem();
+```
+
+```java
+public void getItem() {
+  hasTrophy = true;
+}
+```
+
+## 2. 画像を読み込む
+
+マップを描画するメソッドで、2枚の画像を読み込みます。
+
+```java
+case 'G': girlImage01 = new Image("./orihime01.gif");
+          girlImage02 = new Image("./orihime02.gif");
+          girlView = new ImageView( girlImage01 );
+          girlX = x;
+          girlY = y;
+          drawGirl();
+          root.getChildren().add(girlView);
+          break;
+```
+
+## 3. 画像を切り替えるメソッドを定義する
+
+フレームごとに呼ばれる `drawScreen` から `girlMove` を呼び出します。
+
+```java
+public void drawScreen() {
+  mapAndChars.girlMove();
+  mapAndChars.drawBoy();
+}
+```
+
+ここで、`girlMove` を以下のように定義します。
+
+```java
+public void girlMove() {
+  if (!hasTrophy) { // トロフィーを取るまで織姫は静止
+    girlView.setImage(girlImage01);
+    return;
+  }; // アイテムがGetされていなければ静止画
+
+  girlMotion = (girlMotion+1)%120; //<1>
+  switch (girlMotion) { // <2>
+  case 0:
+    girlView.setImage(girlImage01); break;
+  case 18:
+    girlView.setImage(girlImage02); break;
+  case 60:
+    girlView.setImage(girlImage01); break;
+  case 66:
+    girlView.setImage(girlImage02); break;
+  case 72:
+    girlView.setImage(girlImage01); break;
+  case 78:
+    girlView.setImage(girlImage02); break;
+  case 84:
+    girlView.setImage(girlImage01); break;
+  case 102:
+    girlView.setImage(girlImage02); break;
+  }
+}
+```
+1. `girlMotion` には、0から119までの整数が繰り返し代入されます。
+2. 特定の値になったときに、表示する画像を切り替えます。
+
+## 切り替えの様子を確かめる
+
+再生するか、スライダーを動かして、`girlMotion` の値と表示される画像の関係を確認してください。
+
+```{=html}
+<div data-dance-demo></div>
+```
+
+::: {.callout-important}
+課題では、キーボードやマウスの入力がなくても、複数の画像が切り替わるアニメーションが常に動いている必要があります。
+サンプルのダンスはトロフィーを取るまで始まらないため、そのままでは要件を満たしません。
+:::
+
+::: {.callout-tip title="アレンジの例"}
+- `case` の値を変えると、ダンスのリズムが変わります。
+- 画像を3枚以上用意し、順に切り替えると、より細かい動きを表現できます。
+:::

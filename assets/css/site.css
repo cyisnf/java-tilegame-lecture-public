@@ -1,0 +1,931 @@
+/* アーケードゲームへの誘い: サイト全体のスタイル
+   色はサンプルゲームの画面（夜空、緑のブロック、水色のはしご、金のトロフィー）から取っています。 */
+
+@import url("https://fonts.googleapis.com/css2?family=BIZ+UDGothic:wght@400;700&family=BIZ+UDPGothic:wght@400;700&family=DotGothic16&display=swap");
+
+:root {
+    --night: #141b3c;
+    --night-soft: #222b57;
+    --ink: #1c2340;
+    --ink-soft: #4a5273;
+    --paper: #f6f8fc;
+    --line: #d5dbe8;
+    --brick: #1f7a3a;
+    --brick-bright: #35b558;
+    --ladder: #0b6f86;
+    --ladder-bright: #4fe3f0;
+    --trophy: #f2c230;
+    --orihime: #b92d6b;
+
+    /* ライトとダークで切り替わる色 */
+    --page-bg: var(--paper);
+    --text: var(--ink);
+    --text-soft: var(--ink-soft);
+    --heading: var(--night);
+    --link: var(--ladder);
+    --link-hover: var(--brick);
+    --code-bg: #e6ebf5;
+    --code-fg: #1c2340;
+    --code-border: #cfd7e8;
+    --missing-link: var(--orihime);
+
+    --font-body: "BIZ UDPGothic", "Hiragino Sans", "Noto Sans CJK JP", "Yu Gothic", sans-serif;
+    --font-code: "BIZ UDGothic", "Noto Sans Mono CJK JP", "Osaka-Mono", "MS Gothic", monospace;
+    --font-dot: "DotGothic16", "BIZ UDGothic", "Noto Sans CJK JP", monospace;
+}
+
+/* ダークモード（右上のトグル、またはOSの設定で切り替わります） */
+body.quarto-dark {
+    --page-bg: #0c1128;
+    --text: #e3e8f6;
+    --text-soft: #aeb7d6;
+    --heading: #ffffff;
+    --link: var(--ladder-bright);
+    --link-hover: var(--brick-bright);
+    --code-bg: #26305e;
+    --code-fg: #f1f4fb;
+    --code-border: #3a467d;
+    --missing-link: #ef7fb0;
+}
+
+/* 本文 */
+body {
+    background: var(--page-bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 1.0625rem;
+    line-height: 1.85;
+    overflow-x: clip;
+}
+
+p,
+li {
+    overflow-wrap: anywhere;
+}
+
+a {
+    color: var(--link);
+    text-underline-offset: 0.18em;
+}
+
+a:hover {
+    color: var(--link-hover);
+}
+
+:focus-visible {
+    outline: 3px solid var(--link);
+    outline-offset: 2px;
+}
+
+/* 見出し: 章題だけドット文字にして、ゲームの画面とつなげます */
+h1,
+.title,
+.quarto-title .title {
+    font-family: var(--font-dot);
+    font-weight: 400;
+    font-size: 2.25rem;
+    line-height: 1.35;
+    color: var(--heading);
+}
+
+h2,
+#quarto-content h2,
+#quarto-document-content h2 {
+    margin-top: 3.25rem;
+    padding-bottom: 0.6rem;
+    border: 0 !important;
+    color: var(--heading);
+    font-family: var(--font-body);
+    font-size: 1.55rem;
+    font-weight: 700;
+    line-height: 1.45;
+    /* ブロックのタイルを並べた下線 */
+    background-image: repeating-linear-gradient(90deg,
+            var(--brick) 0 26px, transparent 26px 32px);
+    background-repeat: no-repeat;
+    background-position: left bottom;
+    background-size: 100% 5px;
+}
+
+h3 {
+    margin-top: 2.25rem;
+    color: var(--heading);
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+
+.quarto-title-block .description,
+.quarto-title .subtitle {
+    color: var(--text-soft);
+}
+
+/* コード */
+code {
+    font-family: var(--font-code);
+    font-size: 0.92em;
+}
+
+/* 本文中の `コード`。ハイライトのテーマ（nord）が付ける濃い背景を上書きします */
+#quarto-document-content :not(pre)>code:not(.sourceCode),
+#quarto-document-content p code:not(.sourceCode),
+#quarto-document-content li code:not(.sourceCode),
+#quarto-document-content td code:not(.sourceCode) {
+    padding: 0.1em 0.35em;
+    border: 1px solid var(--code-border);
+    border-radius: 3px;
+    background-color: var(--code-bg);
+    color: var(--code-fg);
+}
+
+#quarto-document-content a>code:not(.sourceCode) {
+    color: inherit;
+}
+
+div.sourceCode,
+pre.sourceCode {
+    border: 0;
+    border-radius: 6px;
+    background-color: var(--night) !important;
+}
+
+div.sourceCode {
+    overflow-x: auto;
+}
+
+/* コード注釈: 番号をクリックしたときの行のハイライト。
+   Quartoの既定は行番号の分だけ左へ4emずらすため、行番号のないこのサイトではブロックの外へはみ出します。 */
+#code-annotation-line-highlight {
+    left: 0 !important;
+    margin-left: 0;
+    width: 100%;
+    border-color: rgba(79, 227, 240, 0.35);
+    background-color: rgba(79, 227, 240, 0.12);
+    pointer-events: none;
+}
+
+#code-annotation-line-highlight-gutter {
+    border-color: rgba(79, 227, 240, 0.35);
+    background-color: rgba(79, 227, 240, 0.12);
+}
+
+/* 注釈番号の列をコードブロックと同じ色にします */
+.code-annotation-gutter,
+.code-annotation-gutter-bg {
+    background-color: var(--night);
+}
+
+div.sourceCode pre,
+div.sourceCode code {
+    color: #e5e9f0;
+}
+
+/* 数式は狭い画面で横にスクロールします */
+.math.display,
+mjx-container[display="true"] {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+div.sourceCode pre,
+pre.sourceCode code {
+    font-family: var(--font-code);
+    font-size: 0.875rem;
+    line-height: 1.65;
+}
+
+.code-with-filename .code-with-filename-file {
+    border: 0;
+    border-radius: 6px 6px 0 0;
+    background: var(--night-soft);
+    color: #fff;
+}
+
+.code-with-filename .code-with-filename-file pre {
+    color: #fff;
+}
+
+.code-with-filename div.sourceCode {
+    border-radius: 0 0 6px 6px;
+}
+
+/* 表 */
+table {
+    width: 100%;
+    max-width: 100%;
+    font-size: 0.97rem;
+}
+
+table th {
+    color: var(--heading);
+    white-space: nowrap;
+}
+
+table td,
+table th {
+    padding: 0.55rem 0.7rem;
+    vertical-align: top;
+}
+
+table td a {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+/* サイドバー */
+#quarto-sidebar {
+    background: var(--night);
+}
+
+#quarto-sidebar .sidebar-title,
+#quarto-sidebar .sidebar-title a {
+    color: #fff;
+    font-family: var(--font-dot);
+    font-size: 1.15rem;
+}
+
+#quarto-sidebar .sidebar-item a,
+#quarto-sidebar .sidebar-link {
+    color: #d9e0f5;
+}
+
+#quarto-sidebar .sidebar-link.active,
+#quarto-sidebar .sidebar-link:hover {
+    color: var(--ladder-bright);
+    font-weight: 700;
+}
+
+/* ライト・ダークの切り替えトグル */
+#quarto-sidebar .quarto-color-scheme-toggle,
+#quarto-sidebar .sidebar-tools-main a {
+    color: #d9e0f5;
+}
+
+#quarto-sidebar .quarto-color-scheme-toggle:hover {
+    color: var(--ladder-bright);
+}
+
+/* トグルのアイコンはSVG画像なので、暗いサイドバーの上で明るく見えるようにします */
+#quarto-sidebar .quarto-color-scheme-toggle .bi::before {
+    width: 1.35rem;
+    height: 1.35rem;
+    background-size: 1.35rem 1.35rem;
+    filter: brightness(0) invert(0.9);
+}
+
+#quarto-sidebar .quarto-color-scheme-toggle:hover .bi::before {
+    filter: brightness(0) invert(0.9) sepia(1) hue-rotate(140deg) saturate(4);
+}
+
+/* ダークモードではコードブロックの輪郭を付けて、背景と区別します */
+body.quarto-dark div.sourceCode {
+    box-shadow: 0 0 0 1px #2e3a70;
+}
+
+/* 未設定のリンク */
+a[href$="#link-not-set"] {
+    color: var(--missing-link);
+    text-decoration: underline dotted;
+    pointer-events: none;
+}
+
+a[href$="#link-not-set"]::after {
+    content: "（URL未設定）";
+    font-size: 0.85em;
+}
+
+/* ホーム */
+.hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 400px);
+    gap: clamp(1.5rem, 5vw, 4.5rem);
+    align-items: center;
+    margin: -2rem calc(50% - 50vw) 3.5rem;
+    padding: clamp(2.5rem, 7vw, 5.5rem) max(1.5rem, calc(50vw - 36rem));
+    background: var(--night);
+    color: #fff;
+}
+
+.hero-title {
+    margin: 0 0 1.25rem;
+    color: #fff;
+    font-family: var(--font-dot);
+    font-size: clamp(2.75rem, 4.6vw, 4rem);
+    line-height: 1.2;
+    word-break: keep-all;
+}
+
+.hero-lead {
+    max-width: 30em;
+    margin: 0 0 2rem;
+    color: #dfe5f7;
+    font-size: 1.15rem;
+}
+
+.hero :focus-visible {
+    outline-color: var(--ladder-bright);
+}
+
+.home-body {
+    max-width: 46rem;
+    margin: 0 auto;
+}
+
+/* 章の一覧: はしごを上るように順に進みます。部をまたいで章番号を通しで数えます */
+.stage-list {
+    counter-reset: stage;
+}
+
+.stage-list h3 {
+    margin: 2.25rem 0 0;
+    font-size: 1.05rem;
+    color: var(--link);
+}
+
+.stage-list h3:first-child {
+    margin-top: 1.5rem;
+}
+
+.stage-list ol {
+    position: relative;
+    margin: 1rem 0 0;
+    padding: 0 0 0 4.25rem;
+    list-style: none;
+}
+
+.stage-list ol::before {
+    /* はしごの支柱と横木 */
+    content: "";
+    position: absolute;
+    top: 0.25rem;
+    bottom: 0.25rem;
+    left: 0.5rem;
+    width: 2.25rem;
+    border-inline: 5px solid var(--ladder);
+    background: repeating-linear-gradient(180deg,
+            transparent 0 20px, var(--ladder) 20px 25px);
+}
+
+.stage-list li {
+    position: relative;
+    margin: 0;
+    padding: 0 0 1.6rem;
+    counter-increment: stage;
+}
+
+.stage-list li:last-child {
+    padding-bottom: 0;
+}
+
+.stage-list li>p {
+    margin: 0;
+}
+
+.stage-list li a {
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+
+.stage-list li a::before {
+    content: counter(stage) ". ";
+}
+
+/* 演習用デモ（共通） */
+.demo {
+    margin: 1.75rem 0 2rem;
+    padding: 1.25rem;
+    border-radius: 6px;
+    background: var(--night);
+    color: #fff;
+}
+
+.demo-caption {
+    margin: 0 0 1rem;
+    color: #dfe5f7;
+    font-size: 0.95rem;
+    line-height: 1.7;
+}
+
+.demo button,
+.demo input,
+.demo select {
+    font-family: var(--font-body);
+}
+
+.demo button {
+    min-height: 2.5rem;
+    padding: 0.25rem 0.9rem;
+    border: 1px solid #7f8bbd;
+    border-radius: 3px;
+    background: var(--night-soft);
+    color: #fff;
+    cursor: pointer;
+}
+
+.demo button:hover {
+    border-color: var(--ladder-bright);
+    color: var(--ladder-bright);
+}
+
+.demo button.is-primary {
+    border-color: var(--trophy);
+    background: var(--trophy);
+    color: var(--night);
+    font-weight: 700;
+}
+
+.demo button.is-primary:hover {
+    background: #fff;
+    border-color: #fff;
+    color: var(--night);
+}
+
+.demo :focus-visible {
+    outline-color: var(--ladder-bright);
+}
+
+.demo canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: #000;
+}
+
+.tile-demo canvas {
+    image-rendering: pixelated;
+}
+
+.demo-readout {
+    margin: 0;
+    color: #fff;
+    font-family: var(--font-code);
+    font-size: 0.875rem;
+    line-height: 1.7;
+}
+
+/* タイルマップのデモ */
+.tile-demo {
+    display: grid;
+    /* ゲーム画面と配列の表を同じ幅の列に置き、どちらも正方形にして大きさをそろえます */
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+    align-items: start;
+}
+
+.tile-demo-side {
+    /* 表のマスの大きさを、この列の幅から決めます */
+    container-type: inline-size;
+}
+
+.tile-demo.is-compact {
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    max-width: 420px;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+}
+
+.tile-demo-stage canvas {
+    cursor: pointer;
+}
+
+.tile-demo-pad {
+    display: grid;
+    grid-template-columns: repeat(3, 2.5rem) minmax(0, 1fr);
+    grid-template-rows: repeat(2, 2.5rem);
+    gap: 0.3rem;
+    margin-top: 0.75rem;
+}
+
+.tile-demo-pad button {
+    min-height: 0;
+    padding: 0;
+}
+
+.tile-demo-pad .pad-up {
+    grid-area: 1 / 2;
+}
+
+.tile-demo-pad .pad-left {
+    grid-area: 2 / 1;
+}
+
+.tile-demo-pad .pad-down {
+    grid-area: 2 / 2;
+}
+
+.tile-demo-pad .pad-right {
+    grid-area: 2 / 3;
+}
+
+.tile-demo-pad .pad-reset {
+    /* ▲の右の空き（上の段の3列目から右端まで）に置き、列が狭くても▶と重ならないようにします */
+    grid-area: 1 / 3 / 2 / 5;
+    justify-self: end;
+    padding: 0 0.6rem;
+    font-size: 0.9rem;
+    white-space: nowrap;
+}
+
+.tile-demo-grid {
+    --cell-gap: 2px;
+    border-collapse: separate;
+    border-spacing: var(--cell-gap);
+    width: 100%;
+    margin: calc(var(--cell-gap) * -1) 0 0.9rem;
+    table-layout: fixed;
+    font-family: var(--font-code);
+    font-size: clamp(0.7rem, 4.2cqi, 1.05rem);
+}
+
+/* 見出しの1行1列と、マップの8行8列で9×9のます */
+.tile-demo-grid th,
+.tile-demo-grid td {
+    width: calc((100cqi - var(--cell-gap) * 8) / 9);
+    height: calc((100cqi - var(--cell-gap) * 8) / 9);
+    padding: 0;
+    border: 0;
+    background: var(--night-soft);
+    color: #fff;
+    font-weight: 400;
+    line-height: 1;
+    text-align: center;
+    vertical-align: middle;
+}
+
+.tile-demo-grid th {
+    background: transparent;
+    color: #aab4d8;
+    font-size: 0.8em;
+}
+
+.tile-demo-grid td.is-wall {
+    background: #17592c;
+    color: #bfe9cb;
+}
+
+.tile-demo-grid td.is-outer {
+    background: #0f3a1e;
+    color: #7fb392;
+}
+
+.tile-demo-grid td.is-ladder {
+    background: #0b5668;
+}
+
+.tile-demo-grid td.is-boy {
+    background: var(--trophy);
+    color: var(--night);
+    font-weight: 700;
+}
+
+.tile-demo-log {
+    min-height: 3.4em;
+    margin: 0.75rem 0 0;
+    color: var(--ladder-bright);
+    font-size: 0.95rem;
+    line-height: 1.7;
+}
+
+/* ダンスのデモ */
+.dance-demo-body {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: center;
+}
+
+.dance-sprite {
+    display: block;
+    width: 92px;
+    height: 168px;
+    margin: 0 auto;
+    image-rendering: pixelated;
+}
+
+.dance-track {
+    position: relative;
+    display: flex;
+    height: 2rem;
+    margin-bottom: 0.4rem;
+    overflow: hidden;
+    border-radius: 3px;
+}
+
+.dance-track span {
+    display: block;
+    height: 100%;
+}
+
+.dance-track .pose-1 {
+    background: var(--ladder-bright);
+}
+
+.dance-track .pose-2 {
+    background: #ef7fb0;
+}
+
+.dance-track i {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: #fff;
+    box-shadow: 0 0 0 1px var(--night);
+}
+
+.dance-demo input[type="range"] {
+    display: block;
+    width: 100%;
+    margin-bottom: 0.6rem;
+    accent-color: var(--trophy);
+}
+
+.dance-legend {
+    margin: 0 0 0.75rem;
+    color: #dfe5f7;
+    font-size: 0.9rem;
+}
+
+.dance-legend b {
+    font-weight: 700;
+}
+
+.dance-legend .key-1 {
+    color: var(--ladder-bright);
+}
+
+.dance-legend .key-2 {
+    color: #ef7fb0;
+}
+
+/* トロフィーのデモ */
+.trophy-demo {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: start;
+}
+
+/* 図が2つあるデモは、図を上に横並びにし、操作を下に置きます */
+.trophy-demo.is-wide {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.trophy-demo-views {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+}
+
+.trophy-demo.is-wide .trophy-demo-views {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    align-items: start;
+}
+
+.trophy-demo-view {
+    margin: 0;
+}
+
+.trophy-demo-view canvas {
+    max-width: 360px;
+    margin-inline: auto;
+}
+
+
+.trophy-demo-view figcaption {
+    margin-top: 0.4rem;
+    color: #aab4d8;
+    font-size: 0.85rem;
+    text-align: center;
+}
+
+.trophy-demo-controls {
+    display: grid;
+    gap: 0.8rem;
+}
+
+/* 図が2つあるデモは、操作を図の下の中央にまとめます */
+.trophy-demo.is-wide .trophy-demo-controls {
+    width: 100%;
+    max-width: 26rem;
+    margin-inline: auto;
+    text-align: center;
+}
+
+.trophy-demo.is-wide .trophy-demo-buttons {
+    justify-content: center;
+}
+
+.trophy-demo-range {
+    display: block;
+    margin: 0;
+}
+
+.trophy-demo-range-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    color: #dfe5f7;
+    font-size: 0.9rem;
+}
+
+.trophy-demo-range output {
+    color: var(--trophy);
+    font-family: var(--font-code);
+}
+
+.trophy-demo input[type="range"] {
+    display: block;
+    width: 100%;
+    accent-color: var(--trophy);
+}
+
+.trophy-demo-checks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.25rem;
+}
+
+.trophy-demo-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0;
+    color: #dfe5f7;
+    font-size: 0.95rem;
+    cursor: pointer;
+}
+
+.trophy-demo-check input {
+    width: 1.05rem;
+    height: 1.05rem;
+    accent-color: var(--trophy);
+}
+
+.trophy-demo-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.trophy-demo .demo-readout {
+    min-height: 3.4em;
+    white-space: pre-line;
+}
+
+/* 図 */
+.pixel-figure {
+    image-rendering: pixelated;
+}
+
+/* キャプション付きの画像は、図ごと中央に寄せてキャプションを直下に中央揃えで置きます */
+.quarto-figure > figure {
+    width: fit-content;
+    max-width: 100%;
+    margin-inline: auto;
+}
+
+.quarto-figure > figure > p {
+    margin-bottom: 0;
+    text-align: center;
+}
+
+.quarto-figure figcaption,
+.quarto-figure .figure-caption {
+    margin-top: 0.4rem;
+    color: var(--text-soft);
+    font-size: 0.9rem;
+    text-align: center;
+}
+
+@media (max-width: 979px) {
+    .hero {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .hero-title {
+        font-size: clamp(1.6rem, 8.2vw, 4rem);
+    }
+}
+
+@media (max-width: 760px) {
+    body {
+        font-size: 1rem;
+    }
+
+    h1,
+    .title,
+    .quarto-title .title {
+        font-size: 1.85rem;
+    }
+
+    .tile-demo {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .tile-demo:not(.is-compact) > * {
+        width: 100%;
+        max-width: 420px;
+        margin-inline: auto;
+    }
+
+    .demo {
+        padding: 1rem;
+    }
+
+    .tile-demo.is-compact {
+        padding: 0;
+    }
+
+    .trophy-demo,
+    .trophy-demo.is-wide .trophy-demo-views {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .dance-demo-body {
+        grid-template-columns: 72px minmax(0, 1fr);
+        gap: 0.75rem;
+    }
+
+    .dance-sprite {
+        width: 69px;
+        height: 126px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+}
+
+/* ホームはヒーローに題名があるので、Quartoのタイトルブロックを隠します */
+.page-home #title-block-header {
+    display: none;
+}
+
+/* マップのます目の図（map.qmd） */
+.map-figure {
+    margin: 1.75rem 0 2rem;
+}
+
+.map-figure .map-grid {
+    width: auto;
+    margin: 0 auto 0.6rem;
+    border-collapse: separate;
+    border-spacing: 3px;
+    font-family: var(--font-code);
+    font-size: 0.95rem;
+}
+
+.map-figure .map-grid th,
+.map-figure .map-grid td {
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    border: 0;
+    text-align: center;
+    vertical-align: middle;
+    line-height: 1;
+}
+
+.map-figure .map-grid th {
+    color: var(--text-soft);
+    font-weight: 400;
+    font-size: 0.8rem;
+}
+
+.map-figure .map-grid td {
+    border-radius: 2px;
+    background: var(--code-bg);
+}
+
+.map-figure .map-grid td.is-wall {
+    background: var(--brick);
+    color: #fff;
+    font-weight: 700;
+}
+
+.map-figure figcaption {
+    color: var(--text-soft);
+    font-size: 0.9rem;
+    text-align: center;
+}
+
+@media (max-width: 420px) {
+
+    .map-figure .map-grid th,
+    .map-figure .map-grid td {
+        width: 1.85rem;
+        height: 1.85rem;
+    }
+}
+
+.map-figure .map-grid,
+.map-figure .map-grid>thead,
+.map-figure .map-grid>tbody,
+.map-figure .map-grid tr {
+    border: 0 !important;
+}

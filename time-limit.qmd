@@ -1,0 +1,81 @@
+---
+title: "8. 制限時間の表示"
+description: "フレームの時刻から残り時間を求めて表示し、時間切れでゲームオーバーにします。"
+---
+
+## この章で作るもの
+
+画面に残り時間を表示し、時間切れになったらゲームオーバーにします。
+
+制限時間の表示はアニメーションではありませんが、`handle` が受け取るフレームの時刻 `t` を使うため、第2部で扱います。
+
+この章の機能は、[TileBasedGameAnimation3.java](code/TileBasedGameAnimation3.java){download=""} に実装しています。
+
+## 1. 変数を宣言する
+
+```java
+// time
+private boolean gameover=false;
+private Text timeText;
+```
+
+## 2. 文字を表示する準備をする
+
+```java
+timeText = new Text(55, 50, "Time: 30");
+timeText.setFont(new Font("Serif", 18));
+timeText.setFill(Color.ORANGE);
+root.getChildren().add(timeText);
+```
+
+## 3. 表示するメソッドを定義する
+
+トロフィーを取っていれば「Clear!」、時間切れであれば「Game Over」、それ以外は残り時間を表示します。
+
+```java
+public void displayTime(int t) {
+  if ( hasTrophy ) { // トロフィーを取ったらクリア（時間切れにならない）
+    timeText.setFill(Color.YELLOW);
+    timeText.setText("Clear!");
+  } else if ( gameover ) {
+    timeText.setFill(Color.RED);
+    timeText.setText("Game Over");
+  } else {
+    timeText.setFill(Color.ORANGE);
+    timeText.setText("Time: " + t);
+    if ( t == 0 ) gameover = true;
+  }
+}
+```
+
+## 4. handleから呼び出す
+
+最初のフレームの時刻を記録し、そこからの経過秒数として残り時間を求めます。求め方は「[4章 フレームの時刻と経過時間](animation.qmd#elapsed-time)」で説明しています。
+
+```java
+AnimationTimer timer = new AnimationTimer() {
+  long startTime = 0;
+  @Override
+  public void handle(long t) { // tはフレームの時刻（ナノ秒）を表す（時間に応じた処理を定義するなら使う）
+    if (startTime == 0) {
+      startTime = t;
+    }
+    mapAndChars.drawScreen(30 - (int) ((t - startTime) / 1000000000));
+  }
+};
+timer.start();
+```
+
+`drawScreen` は残り時間を受け取り、`displayTime` に渡します。
+
+## 5. ゲームオーバー後の操作を止める
+
+ゲームオーバー後に操作できないようにするには、`boyMove` の先頭に次の1行を加えます。
+
+```java
+if ( gameover ) return; // ゲームオーバー後は操作できない
+```
+
+::: {.callout-note title="サンプルの彦星の消滅"}
+サンプルでは、ゲームオーバーになると彦星が少しずつ小さくなり、×印とともに消えます。`drawScreen` の中で、変数 `boySize` をフレームごとに減らして彦星の画像の大きさを変えています。
+:::
