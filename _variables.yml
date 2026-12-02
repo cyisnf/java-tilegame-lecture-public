@@ -10,10 +10,10 @@ dates:
   report: "1月18日（月）23:59（日本標準時）"
 
 links:
-  letus_report: "https://letus.ed.tus.ac.jp/mod/assign/view.php?id=2012176"
-  letus_midterm: "https://letus.ed.tus.ac.jp/mod/assign/view.php?id=2012528"
-  letus_final: "https://letus.ed.tus.ac.jp/mod/assign/view.php?id=2012530"
+  letus_report: "https://letus.ed.tus.ac.jp/mod/assign/view.php?id=2236266"
+  letus_midterm: "https://letus.ed.tus.ac.jp/mod/assign/view.php?id=2236264"
+  letus_final: "https://letus.ed.tus.ac.jp/mod/assign/view.php?id=2236265"
   # 次の3件はリンク先のURLに置き換えてください。
   # "#link-not-set" のままの間は、ページ上に「URL未設定」と表示されます。
-  report_structure: "#link-not-set"
-  senior_games: "#link-not-set"
+  report_structure: "http://www.is.noda.tus.ac.jp/2is/enshu1_2026/index.php?%E3%83%AC%E3%83%9D%E3%83%BC%E3%83%88%E3%81%AE%E6%A7%8B%E6%88%90"
+  senior_games: "http://www.is.noda.tus.ac.jp/2is/enshu1_2026/index.php?%E7%AC%AC4%E6%9C%9F#ff917ccc"
